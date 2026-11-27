@@ -302,7 +302,7 @@ button, .btn, .photobtn, select { touch-action: manipulation; }
 
   <div class="layout">
     <div class="mapcol">
-      <p class="tap" id="tapHint">Tap to record or see a tree or menorah.</p>
+      <p class="tap" id="tapHint">Tap to record a tree or menorah.</p>
       <div class="zrow"><button class="btn sm" id="zoomOut" type="button" hidden>Zoom out</button></div>
       <div class="map" id="map"></div>
 
@@ -1126,7 +1126,7 @@ button, .btn, .photobtn, select { touch-action: manipulation; }
       if (hg) { if (!small && zf() <= 1.3) hg.setAttribute("filter", "url(#wob)"); else hg.removeAttribute("filter"); }
       var zb = document.getElementById("zoomOut"), th = document.getElementById("tapHint");
       if (zb) zb.hidden = !zoomed;
-      if (th) th.textContent = zoomed ? "Tap to record or see a tree or menorah" : "Tap to record or see a tree or menorah.";
+      if (th) th.textContent = zoomed ? "Tap to record a tree or menorah" : "Tap to record a tree or menorah.";
     }
     function setVB(x, y, w) {
       w = Math.max(VW / ZMAX, Math.min(VW, w)); vb.w = w; vb.h = w * arf(); vb.x = x; vb.y = y; clampVB(); applyVB(); syncZoomUI();
