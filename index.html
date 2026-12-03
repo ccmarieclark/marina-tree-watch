@@ -101,6 +101,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 @keyframes sheetUp { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 #editor:not([hidden]), #detail:not([hidden]) { animation: sheetUp .24s cubic-bezier(.2,.8,.2,1); }
 .map svg.picking { cursor: crosshair; }
+.map svg.picking .pin { pointer-events: none; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .tabs { display: flex; gap: 4px; background: var(--panel-2); border-radius: 11px; padding: 4px; }
 .tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -361,7 +362,7 @@ button, .btn, .photobtn, select { touch-action: manipulation; }
   var NS = "http://www.w3.org/2000/svg";
   var LAND = "";   // built from the satellite shoreline in landPath()
   var BLK = "M -72 -6 L 525 -6 L 627 96 L 800 98 L 800 548 L -72 548 Z";
-  var PIN_SCALE = (window.innerWidth < 700 ? 0.80 : 0.48), SC = 0.64;
+  var PIN_SCALE = (window.innerWidth < 700 ? 0.50 : 0.48), SC = 0.64;
 
   /* ---------- state ---------- */
   var db = null, trCol = null, routeDoc = null, canEdit = false, assetsNs = null;
@@ -1197,7 +1198,11 @@ button, .btn, .photobtn, select { touch-action: manipulation; }
         watchId = navigator.geolocation.watchPosition(place, fail, { enableHighAccuracy: true, maximumAge: 8000, timeout: 20000 });
       }
       btn.addEventListener("click", function (e) { e.stopPropagation(); if (watchId !== null) stop(); else start(); });
-      try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (r) { if (r.state === "granted") start(); }).catch(function () {}); } catch (e) {}
+      var phone = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+      try {
+        if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (r) { if (r.state === "granted" || (r.state === "prompt" && phone)) start(); }).catch(function () { if (phone) start(); });
+        else if (phone) start();
+      } catch (e) { if (phone) start(); }
     })();
     svg.style.touchAction = "none";
     svg.addEventListener("wheel", function (e) {
@@ -1309,7 +1314,7 @@ button, .btn, .photobtn, select { touch-action: manipulation; }
       if (tab === "lane" && !t.lane) return;
       var sp = toScreen(t.x, t.y);
       var g = sv("g", { class: "pin" + (kindOf(t) === "menorah" ? " menorah" : "") + (t.id === selId ? " sel" : "") + (tab === "jolliest" && t.id === topId ? " top" : "") + (t.sample ? " sample" : "") + (t.pending ? " pending" : ""), transform: "translate(" + f1(sp[0]) + " " + f1(sp[1]) + ") scale(" + PIN_SCALE + ")", tabindex: "0", role: "button", "aria-label": (kindOf(t) === "menorah" ? "Menorah at " : "") + t.label + ", first seen " + pretty(t.seen) + ", " + t.rating + " of 5" });
-      g.appendChild(sv("circle", { r: (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 24 : 16, fill: "transparent" }));
+      g.appendChild(sv("circle", { r: (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 15 : 16, fill: "transparent" }));
       g.appendChild(sv("circle", { class: "ring", cy: -2, r: 20 }));
       g.appendChild(sv("ellipse", { class: "shade", cx: 3, cy: 17, rx: 10, ry: 3.5 }));
       if (kindOf(t) === "menorah") {
